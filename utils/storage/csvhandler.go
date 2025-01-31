@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
-	"triple-s/utils"
+	"triple-s/config"
 )
 
 type Bucket struct {

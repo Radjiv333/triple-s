@@ -22,9 +22,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"triple-s/config"
 	"triple-s/utils/storage"
-
-	config "triple-s/terminal"
 )
 
 var m = map[string]func(http.ResponseWriter, *http.Request){

@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"time"
-	config "triple-s/terminal"
+	"triple-s/config"
 	"triple-s/utils/storage"
 )
 
