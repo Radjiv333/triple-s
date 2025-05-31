@@ -95,7 +95,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Appending to file
+	// Appending to csv file
 	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		http.Error(w, "Failed to open CSV: "+err.Error(), http.StatusInternalServerError)
@@ -118,6 +118,13 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	err = csvWriter.Write(record)
 	if err != nil {
 		http.Error(w, "Failed to write to CSV: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Creating actual bucket
+	err = os.MkdirAll("storage/"+bucket, 0o755)
+	if err != nil {
+		http.Error(w, "Failed to create actual directory (bucket): "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
