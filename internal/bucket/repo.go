@@ -1,24 +1,28 @@
 package bucket
 
 import (
+	"encoding/csv"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
 	"regexp"
+
 	"triple-s/pkg"
 )
 
 var (
 	InvalidBucketLength = "Invalid bucket length"
 	InvalidBucketName   = "Invalid bucket name"
+	logger              = slog.New(slog.NewTextHandler(os.Stdout, nil))
 )
 
 // Disallowed patterns (double dot or double dash)
 
 func isValidBucketName(bucket string) error {
-	var validBucketPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
-	var disallowedPatterns = regexp.MustCompile(`(\.\.|--)`)
+	validBucketPattern := regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
+	disallowedPatterns := regexp.MustCompile(`(\.\.|--)`)
 	// Length check
 	if len(bucket) < 3 || len(bucket) > 63 {
 		return errors.New(InvalidBucketLength)
@@ -40,6 +44,36 @@ func isValidBucketName(bucket string) error {
 	}
 
 	return nil
+}
+
+func CreateBucket(w http.ResponseWriter, r *http.Request) {
+	logger.Info("CreateBucket() function is operating at the current moment!")
+
+	var bucket string = r.URL.Path[6:]
+	err := isValidBucketName(bucket)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// Checking for bucket uniqueness below
+
+	// return error message 409 in case of duplication
+
+	// Checking for bucket uniqueness above
+
+	var filePath string = "storage/buckets.csv"
+	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer file.Close()
+
+	writer := csv.NewWriter(file)
+	defer writer.Flush()
+
+	
 }
 
 func isValidBucketNameOld(bucket string) error {
@@ -75,28 +109,4 @@ func isValidBucketNameOld(bucket string) error {
 		return errors.New(InvalidBucketName)
 	}
 	return nil
-}
-
-func CreateBucket(w http.ResponseWriter, r *http.Request) {
-	// fmt.Fprint(w, "Created bucket!")
-	var bucket string = r.URL.Path[6:]
-	err := isValidBucketName(bucket)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-	}
-
-	// Checking for bucket uniquness below
-
-	// return error message 409 in case of duplication
-
-	// Checking for bucket uniquness above
-
-	var filePath string = "triple-s/storage/bucket.csv"
-	file, err := os.Open(filePath)
-	defer file.Close()
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	
 }
