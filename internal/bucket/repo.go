@@ -3,11 +3,13 @@ package bucket
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"os"
 	"regexp"
+	"time"
 
 	"triple-s/pkg"
 )
@@ -20,7 +22,7 @@ var (
 
 // Disallowed patterns (double dot or double dash)
 
-func isValidBucketName(bucket string) error {
+func IsValidBucketName(bucket string) error {
 	validBucketPattern := regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
 	disallowedPatterns := regexp.MustCompile(`(\.\.|--)`)
 	// Length check
@@ -46,37 +48,87 @@ func isValidBucketName(bucket string) error {
 	return nil
 }
 
+func BucketExists(bucket, filePath string) (bool, error) {
+	file, err := os.Open(filePath)
+	if err != nil {
+		return false, err
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+
+	records, err := reader.ReadAll()
+	if err != nil {
+		return false, err
+	}
+
+	// Assume first row is header, so start at i=1
+	for i, record := range records {
+		if i == 0 {
+			continue // skip header row
+		}
+		fmt.Println(record[0])
+		if len(record) > 0 && record[0] == bucket {
+			return true, nil // bucket found
+		}
+	}
+	return false, nil
+}
+
 func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("CreateBucket() function is operating at the current moment!")
 
 	var bucket string = r.URL.Path[6:]
-	err := isValidBucketName(bucket)
+	var filePath string = "storage/buckets.csv"
+
+	// Check for bucket uniqueness
+	bucketExists, err := BucketExists(bucket, filePath)
+	if err != nil {
+		http.Error(w, "Checking for bucket uniqueness went wrong: "+err.Error(), http.StatusInternalServerError)
+		return
+	} else if bucketExists {
+		http.Error(w, "Buckets with similar names are not allowed", http.StatusConflict)
+		return
+	}
+
+	// Check for bucket validity
+	err = IsValidBucketName(bucket)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	// Checking for bucket uniqueness below
-
-	// return error message 409 in case of duplication
-
-	// Checking for bucket uniqueness above
-
-	var filePath string = "storage/buckets.csv"
+	// Appending to file
 	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Failed to open CSV: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 	defer file.Close()
 
-	writer := csv.NewWriter(file)
-	defer writer.Flush()
+	csvWriter := csv.NewWriter(file)
+	defer csvWriter.Flush()
 
-	
+	now := time.Now().Format(time.RFC3339)
+
+	record := []string{
+		bucket,   // Name
+		now,      // CreationTime
+		now,      // LastModifiedTime (same as creation for new)
+		"active", // Status
+	}
+
+	err = csvWriter.Write(record)
+	if err != nil {
+		http.Error(w, "Failed to write to CSV: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Optional success message
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("Bucket created successfully!"))
 }
 
-func isValidBucketNameOld(bucket string) error {
+func IsValidBucketNameOld(bucket string) error {
 	var isRepeatedHyphen bool = false
 	var isRepeatedPeriod bool = false
 	bucketLen := len(bucket)
