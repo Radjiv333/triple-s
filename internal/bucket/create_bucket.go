@@ -18,60 +18,6 @@ var (
 	logger              = slog.New(slog.NewTextHandler(os.Stdout, nil))
 )
 
-// Disallowed patterns (double dot or double dash)
-
-func IsValidBucketName(bucket string) error {
-	validBucketPattern := regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
-	disallowedPatterns := regexp.MustCompile(`(\.\.|--)`)
-	// Length check
-	if len(bucket) < 3 || len(bucket) > 63 {
-		return errors.New(InvalidBucketLength)
-	}
-
-	// Only valid structure allowed
-	if !validBucketPattern.MatchString(bucket) {
-		return errors.New(InvalidBucketName)
-	}
-
-	// Reject if contains ".." or "--"
-	if disallowedPatterns.MatchString(bucket) {
-		return errors.New(InvalidBucketName)
-	}
-
-	// Reject if it looks like an IP address
-	if net.ParseIP(bucket) != nil {
-		return errors.New(InvalidBucketName)
-	}
-
-	return nil
-}
-
-func BucketExists(bucket, filePath string) (bool, error) {
-	file, err := os.Open(filePath)
-	if err != nil {
-		return false, err
-	}
-	defer file.Close()
-	reader := csv.NewReader(file)
-
-	records, err := reader.ReadAll()
-	if err != nil {
-		return false, err
-	}
-
-	// Assume first row is header, so start at i=1
-	for i, record := range records {
-		if i == 0 {
-			continue // skip header row
-		}
-		fmt.Println(record[0])
-		if len(record) > 0 && record[0] == bucket {
-			return true, nil // bucket found
-		}
-	}
-	return false, nil
-}
-
 func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("CreateBucket() function is operating at the current moment!")
 
@@ -131,4 +77,56 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	// Optional success message
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("Bucket created successfully!"))
+}
+
+func IsValidBucketName(bucket string) error {
+	// Disallowed patterns (double dot or double dash)
+	validBucketPattern := regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
+	disallowedPatterns := regexp.MustCompile(`(\.\.|--)`)
+	// Length check
+	if len(bucket) < 3 || len(bucket) > 63 {
+		return errors.New(InvalidBucketLength)
+	}
+
+	// Only valid structure allowed
+	if !validBucketPattern.MatchString(bucket) {
+		return errors.New(InvalidBucketName)
+	}
+
+	// Reject if contains ".." or "--"
+	if disallowedPatterns.MatchString(bucket) {
+		return errors.New(InvalidBucketName)
+	}
+
+	// Reject if it looks like an IP address
+	if net.ParseIP(bucket) != nil {
+		return errors.New(InvalidBucketName)
+	}
+
+	return nil
+}
+
+func BucketExists(bucket, filePath string) (bool, error) {
+	file, err := os.Open(filePath)
+	if err != nil {
+		return false, err
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+
+	records, err := reader.ReadAll()
+	if err != nil {
+		return false, err
+	}
+
+	// Assume first row is header, so start at i=1
+	for i, record := range records {
+		if i == 0 {
+			continue // skip header row
+		}
+		if len(record) > 0 && record[0] == bucket {
+			return true, nil // bucket found
+		}
+	}
+	return false, nil
 }

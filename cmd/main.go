@@ -43,5 +43,7 @@ func main() {
 
 	http.HandleFunc("GET /data/", bucket.GetBuckets)
 
+	http.HandleFunc("DELETE /data/{BucketName}", bucket.DeleteBucket)
+
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
