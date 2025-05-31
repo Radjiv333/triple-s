@@ -41,5 +41,7 @@ func main() {
 
 	http.HandleFunc("PUT /data/{BucketName}", bucket.CreateBucket)
 
+	http.HandleFunc("GET /data/", bucket.GetBuckets)
+
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
