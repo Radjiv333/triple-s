@@ -1,0 +1,1 @@
+1. Check the uniqueness of a bucket name by reading the existing entries from the CSV metadata file.
