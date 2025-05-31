@@ -1,13 +1,44 @@
 package main
 
 import (
+	"encoding/csv"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
 
 	"triple-s/internal/bucket"
 )
 
+var logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
+
+func CreateInitialBucketsCSV(filePath string) error {
+	file, err := os.Create(filePath)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	writer := csv.NewWriter(file)
+	defer writer.Flush()
+
+	// Write CSV header
+	header := []string{"Name", "CreationTime", "LastModifiedTime", "Status"}
+	if err := writer.Write(header); err != nil {
+		return err
+	}
+
+	logger.Info("buckets.csv file successfully created!")
+	return nil
+}
+
 func main() {
+	filePath := "storage/buckets.csv"
+	err := CreateInitialBucketsCSV(filePath)
+	if err != nil {
+		log.Fatal("Failed to initialize buckets.csv: " + err.Error())
+	}
+
 	http.HandleFunc("PUT /data/{BucketName}", bucket.CreateBucket)
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
