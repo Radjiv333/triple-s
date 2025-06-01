@@ -1,8 +1,22 @@
 package bucket
 
 import (
+	"encoding/csv"
 	"net/http"
+	"os"
 )
+
+func DeleteFromBucketsCSV(filePath string) error {
+	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+
+	defer file.Close()
+
+	writer := csv.NewWriter(file)
+	defer writer.Flush()
+}
 
 func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("DeleteBucket() function is operating at the current moment!")
@@ -21,8 +35,7 @@ func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 
 	// Ensuring the bucket is empty
 
-
-
 	// Ensuring the bucket is empty
 
+	DeleteFromBucketsCSV(filePath)
 }

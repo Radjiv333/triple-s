@@ -3,7 +3,6 @@ package bucket
 import (
 	"encoding/csv"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
