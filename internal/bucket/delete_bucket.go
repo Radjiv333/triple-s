@@ -100,6 +100,10 @@ func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 		Message: "Bucket successfully deleted!",
 	}
 	xmlData, err := xml.Marshal(xmlSuccess)
+	if err != nil {
+		http.Error(w, "Failed to marshalize xml struct to data: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	w.WriteHeader(http.StatusNoContent)
 	w.Write(xmlData)
