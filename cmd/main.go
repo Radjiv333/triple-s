@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"triple-s/internal/bucket"
+	"triple-s/internal/object"
 )
 
 var logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
@@ -39,11 +40,13 @@ func main() {
 		log.Fatal("Failed to initialize buckets.csv: " + err.Error())
 	}
 
+	// Buckets
 	http.HandleFunc("PUT /data/{BucketName}", bucket.CreateBucket)
-
 	http.HandleFunc("GET /data/", bucket.GetBuckets)
-
 	http.HandleFunc("DELETE /data/{BucketName}", bucket.DeleteBucket)
+
+	// Objects
+	http.HandleFunc("PUT /data/{BucketName}/{ObjectKey}", object.UploadObject)
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

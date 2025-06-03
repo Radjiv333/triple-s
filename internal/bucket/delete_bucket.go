@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-func DeleteBucketFromCSV(filePath, bucket string) error {
+func DeleteBucketFromCSV(filePath, bucketName string) error {
 	logger.Info("Deleting bucket from csv...")
 	file, err := os.OpenFile(filePath, os.O_RDWR, 0644)
 	if err != nil {
@@ -24,7 +24,7 @@ func DeleteBucketFromCSV(filePath, bucket string) error {
 
 	var updatedRecords [][]string
 	for _, record := range records {
-		if record[0] != bucket {
+		if record[0] != bucketName {
 			updatedRecords = append(updatedRecords, record)
 		}
 	}
