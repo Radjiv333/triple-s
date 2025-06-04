@@ -52,7 +52,7 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Saving to bucket csv file
+	// Saving to bucket CSV file
 	err = UploadObjectToCSV(bucketName, objectName, r.Header.Get("Content-Type"), r.ContentLength)
 	if err != nil {
 		http.Error(w, "Failed to Upload object to CSV: "+err.Error(), http.StatusInternalServerError)

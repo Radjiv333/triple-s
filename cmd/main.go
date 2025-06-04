@@ -48,6 +48,7 @@ func main() {
 
 	// Objects
 	http.HandleFunc("PUT /data/{BucketName}/{ObjectKey}", object.UploadObject)
+	http.HandleFunc("GET /data/{BucketName}/{ObjectKey}", object.GetObject)
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
