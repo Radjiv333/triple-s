@@ -108,3 +108,37 @@ func ObjectExists(bucketName, objectName string) (bool, error) {
 	}
 	return false, nil
 }
+
+func DeleteObjectFromBucketCSV(bucketName, objectName string) error {
+	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+	file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
+	if err != nil {
+		return err
+	}
+
+	defer file.Close()
+
+	reader := csv.NewReader(file)
+	records, err := reader.ReadAll()
+	if err != nil {
+		return err
+	}
+
+	var updatedRecords [][]string
+	for _, record := range records {
+		if record[0] != objectName {
+			updatedRecords = append(updatedRecords, record)
+		}
+	}
+
+	// Rewind the file and truncate it
+	file.Seek(0, 0)
+	file.Truncate(0)
+
+	writer := csv.NewWriter(file)
+	err = writer.WriteAll(updatedRecords)
+	if err != nil {
+		return err
+	}
+	return nil
+}

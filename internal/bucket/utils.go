@@ -18,11 +18,37 @@ var (
 	logger        = slog.New(slog.NewTextHandler(os.Stdout, nil))
 )
 
-type object struct {
-	ObjectKey    string
-	Size         int64
-	ContentType  string
-	LastModified string
+func DeleteBucketFromCSV(filePath, bucketName string) error {
+	file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
+	if err != nil {
+		return err
+	}
+
+	defer file.Close()
+
+	reader := csv.NewReader(file)
+	records, err := reader.ReadAll()
+	if err != nil {
+		return err
+	}
+
+	var updatedRecords [][]string
+	for _, record := range records {
+		if record[0] != bucketName {
+			updatedRecords = append(updatedRecords, record)
+		}
+	}
+
+	// Rewind the file and truncate it
+	file.Seek(0, 0)
+	file.Truncate(0)
+
+	writer := csv.NewWriter(file)
+	err = writer.WriteAll(updatedRecords)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 func UpdateBucketCSV(filePath, bucketName string) error {

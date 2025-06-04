@@ -1,47 +1,12 @@
 package bucket
 
 import (
-	"encoding/csv"
 	"encoding/xml"
 	"net/http"
 	"os"
 
 	"triple-s/internal/utils"
 )
-
-func DeleteBucketFromCSV(filePath, bucketName string) error {
-	logger.Info("Deleting bucket from csv...")
-	file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
-	if err != nil {
-		return err
-	}
-
-	defer file.Close()
-
-	reader := csv.NewReader(file)
-	records, err := reader.ReadAll()
-	if err != nil {
-		return err
-	}
-
-	var updatedRecords [][]string
-	for _, record := range records {
-		if record[0] != bucketName {
-			updatedRecords = append(updatedRecords, record)
-		}
-	}
-
-	// Rewind the file and truncate it
-	file.Seek(0, 0)
-	file.Truncate(0)
-
-	writer := csv.NewWriter(file)
-	err = writer.WriteAll(updatedRecords)
-	if err != nil {
-		return err
-	}
-	return nil
-}
 
 type XMLError struct {
 	XMLName xml.Name `xml:"error"`
