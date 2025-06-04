@@ -9,6 +9,8 @@ import (
 	"os"
 	"regexp"
 	"time"
+
+	"triple-s/internal/utils"
 )
 
 var (
@@ -21,7 +23,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("CreateBucket() function is operating at the current moment!")
 
 	var bucketName string = r.URL.Path[6:]
-	var filePath string = "storage/buckets.csv"
+	var filePath string = utils.Storage
 
 	// Check for bucket uniqueness
 	bucketExists, err := BucketExists(bucketName, filePath)
@@ -54,10 +56,10 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().Format(time.RFC3339)
 
 	record := []string{
-		bucketName,   // Name
-		now,      // CreationTime
-		now,      // LastModifiedTime (same as creation for new)
-		"active", // Status
+		bucketName, // Name
+		now,        // CreationTime
+		now,        // LastModifiedTime (same as creation for new)
+		"active",   // Status
 	}
 
 	err = csvWriter.Write(record)
@@ -67,7 +69,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Creating actual bucket
-	err = os.MkdirAll("storage/"+bucketName, 0o755)
+	err = os.MkdirAll(utils.Base+bucketName, 0o755)
 	if err != nil {
 		http.Error(w, "Failed to create actual directory (bucket): "+err.Error(), http.StatusInternalServerError)
 		return

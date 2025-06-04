@@ -5,11 +5,13 @@ import (
 	"encoding/xml"
 	"net/http"
 	"os"
+
+	"triple-s/internal/utils"
 )
 
 func DeleteBucketFromCSV(filePath, bucketName string) error {
 	logger.Info("Deleting bucket from csv...")
-	file, err := os.OpenFile(filePath, os.O_RDWR, 0644)
+	file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
 	if err != nil {
 		return err
 	}
@@ -55,7 +57,7 @@ func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("DeleteBucket() function is operating at the current moment!")
 
 	bucket := r.URL.Path[6:]
-	filePath := "storage/buckets.csv"
+	filePath := utils.Storage
 
 	// Checking if bucket exists
 	bucketExists, err := BucketExists(bucket, filePath)
@@ -89,7 +91,7 @@ func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Deleting actual bucket from directory
-	err = os.RemoveAll("storage/" + bucket)
+	err = os.RemoveAll(utils.Base + bucket)
 	if err != nil {
 		http.Error(w, "Error deleting directory: "+err.Error(), http.StatusInternalServerError)
 		return

@@ -9,6 +9,7 @@ import (
 
 	"triple-s/internal/bucket"
 	"triple-s/internal/object"
+	"triple-s/internal/utils"
 )
 
 var logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
@@ -34,7 +35,7 @@ func CreateInitialBucketsCSV(filePath string) error {
 }
 
 func main() {
-	filePath := "storage/buckets.csv"
+	filePath := utils.Storage
 	err := CreateInitialBucketsCSV(filePath)
 	if err != nil {
 		log.Fatal("Failed to initialize buckets.csv: " + err.Error())
