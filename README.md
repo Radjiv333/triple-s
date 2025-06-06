@@ -1,137 +1,136 @@
 # Triple-S
 
-Triple-S (Simplified Storage Service) is a lightweight, RESTful storage service inspired by Amazon S3. This project is designed to help understand the fundamentals of cloud storage by building a minimal S3-like object storage service with basic functionalities for bucket and object management. 
-
-## Features
-
-- **Bucket Management**: Create, list, and delete buckets, ensuring unique and valid bucket names.
-- **Object Operations**: Upload, retrieve, and delete objects stored within specific buckets.
-- **Metadata Handling**: Store metadata in CSV format to maintain bucket and object information.
-- **Configuration**: Configurable server settings via a YAML file (`configs/server.yaml`).
+`Triple-S` is a simple file storage system built in Go that allows you to perform operations like **creating buckets**, **uploading objects**, **retrieving objects**, and **deleting objects**. The project is designed to demonstrate object storage concepts and help developers understand basic file management systems.
 
 ## Project Structure
 
-```
-├── cmd
-│   └── main.go               # Entry point for the server
-├── configs
-│   └── server.yaml           # Server configuration (port, directory, etc.)
-├── internal
-│   ├── buckets               # Bucket management
-│   ├── logger                # Logging utilities
-│   ├── objects               # Object operations
-│   ├── server                # Core server logic and routes
-│   ├── types                 # Data types and response structures
-│   └── utils                 # Utility functions
-├── pkg
-│   └── csvutil               # CSV handling utilities for metadata storage
-└── triple-s                  # Compiled binary (output of go build)
-```
+### ├── cmd/
+Contains the entry point for the application.
+
+- **main.go**: The main application entry point, where the server or CLI execution is triggered.
+
+### ├── internal/
+Contains the core logic of the application, divided by buckets and objects management.
+
+- **bucket/**: Contains the logic related to bucket creation, deletion, and listing.
+  - **create_bucket.go**: Logic for creating a new bucket.
+  - **delete_bucket.go**: Logic for deleting a bucket.
+  - **get_buckets.go**: Logic for listing existing buckets.
+  - **utils.go**: Utility functions used across the bucket-related operations.
+
+- **object/**: Contains the logic for object management, like uploading, deleting, and fetching objects.
+  - **delete_object.go**: Logic for deleting objects within a bucket.
+  - **get_object.go**: Logic for retrieving objects from a bucket.
+  - **upload_object.go**: Logic for uploading objects into a bucket.
+  - **utils.go**: Utility functions used across object-related operations.
+
+- **utils/**: Contains utility functions that help with various operations throughout the project.
+  - **utils.go**: General utility functions that are used across the project.
+
+### ├── pkg/
+Contains reusable utility files and functions.
+
+- **buckets.go**: Contains utility functions for managing buckets.
+- **strings.go**: Contains string-related helper functions.
+
+### ├── storage/
+Contains the data storage files.
+
+- **buckets.csv**: A CSV file containing metadata about the buckets.
+- **hello/**: A folder representing a bucket with objects.
+  - **my.png**: An example object (image) in the bucket.
+  - **objects.csv**: A CSV file containing metadata about the objects stored in the "hello" bucket.
+
+### ├── to-do.txt
+A text file listing project tasks and items to complete.
 
 ## Installation
 
-Clone the repository:
+1. Clone the repository:
+    ```bash
+    git clone https://github.com/your-username/triple-s.git
+    cd triple-s
+    ```
 
-```bash
-git clone git@github.com:rkaipzha/triple-s.git
-cd triple-s
-```
+2. Install dependencies:
+    ```bash
+    go mod tidy
+    ```
 
 ## Usage
 
-To start the Triple-S server, first ensure you have configured the `configs/server.yaml` file, which specifies the server port and the directory for data storage.
+### Running the Application
 
-### Run the Server
-
-Compile and run with:
+To run the application, execute the following command:
 
 ```bash
-go build -o triple-s .
-./triple-s -port <PORT> -dir <DATA_DIRECTORY>
+go run cmd/main.go
 ```
 
-### Command-line Options
+### Available Operations
 
-- `--help` - Displays usage information.
-- `--port N` - Specifies the port for the server.
-- `--dir S` - Sets the data directory path for storage.
-- `--cfg S` - Sets the config path for the server.
+#### 1. Create Bucket
+Creates a new bucket.
 
-Example:
+- **Endpoint**: `POST /buckets/{bucketName}`
+- **Description**: This operation creates a new bucket with the specified `bucketName`.
+- **Request Example**:
 
-```bash
-./triple-s --port 8080 --dir /path/to/storage
-```
+    ```bash
+    curl -X POST http://localhost:8080/buckets/myBucket
+    ```
 
-## API Endpoints
+#### 2. Delete Bucket
+Deletes an existing bucket.
 
-### Bucket Management
+- **Endpoint**: `DELETE /buckets/{bucketName}`
+- **Description**: This operation deletes the bucket identified by `bucketName`.
+- **Request Example**:
 
-- **Create Bucket**  
-  - **Method**: `PUT /{BucketName}`
-  - **Response**: `200 OK` on success
+    ```bash
+    curl -X DELETE http://localhost:8080/buckets/myBucket
+    ```
 
-- **List Buckets**  
-  - **Method**: `GET /`
-  - **Response**: XML list of all buckets
+#### 3. List Buckets
+Lists all available buckets.
 
-- **Delete Bucket**  
-  - **Method**: `DELETE /{BucketName}`
-  - **Response**: `204 No Content` on success
+- **Endpoint**: `GET /buckets`
+- **Description**: This operation retrieves a list of all buckets.
+- **Request Example**:
 
-### Object Management
+    ```bash
+    curl http://localhost:8080/buckets
+    ```
 
-- **Upload Object**  
-  - **Method**: `PUT /{BucketName}/{ObjectKey}`
-  - **Response**: `200 OK` on success
+#### 4. Upload Object
+Uploads an object to a specific bucket.
 
-- **Retrieve Object**  
-  - **Method**: `GET /{BucketName}/{ObjectKey}`
-  - **Response**: Returns the object content
+- **Endpoint**: `PUT /buckets/{bucketName}/{objectName}`
+- **Description**: This operation uploads an object (`objectName`) to the specified bucket (`bucketName`). The object can be a file or data that you want to store in the bucket.
+- **Request Example**:
 
-- **Delete Object**  
-  - **Method**: `DELETE /{BucketName}/{ObjectKey}`
-  - **Response**: `204 No Content` on success
+    ```bash
+    curl -X PUT -F "file=@/path/to/file.png" http://localhost:8080/buckets/myBucket/myObject
+    ```
 
-## Configuration
+#### 5. Delete Object
+Deletes an object from a specific bucket.
 
-Edit `configs/server.yaml` to customize server settings:
+- **Endpoint**: `DELETE /buckets/{bucketName}/{objectName}`
+- **Description**: This operation deletes the object (`objectName`) from the specified bucket (`bucketName`).
+- **Request Example**:
 
-```yaml
-env: "local"                   # Environment (e.g., local, production)
+    ```bash
+    curl -X DELETE http://localhost:8080/buckets/myBucket/myObject
+    ```
 
-http_server:                   # HTTP server settings
-  port: "4400"                 # Port to listen on
-  data_directory: "./data"     # Directory for storing bucket and object data
-  read_timeout: 4s             # Timeout for reading client requests
-  write_timeout: 4s            # Timeout for sending responses to clients
-  idle_timeout: 60s            # Timeout for keeping idle connections open
+#### 6. Get Object
+Retrieves an object from a specific bucket.
 
-logging:
-  log_file: "./logs/triple-s.log"   # Path for the log file
+- **Endpoint**: `GET /buckets/{bucketName}/{objectName}`
+- **Description**: This operation retrieves the object (`objectName`) from the specified bucket (`bucketName`).
+- **Request Example**:
 
-storage:                       # Storage settings
-  max_file_size: "10MB"        # Maximum allowable file size for uploads
-  allow_overwrite: true        # Allow overwriting existing files
-```
-
-Configuration Options
-
-    env: Sets the environment (e.g., local, production). Useful for managing environment-specific configurations.
-    http_server
-        port: Port the server will listen on.
-        data_directory: Path where all bucket and object data will be stored.
-        read_timeout: Maximum duration to read a client's request.
-        write_timeout: Maximum duration to write a response to a client.
-        idle_timeout: Maximum time the server will keep an idle connection open.
-    logging
-        log_file: Path for storing server logs.
-    storage
-        max_file_size: Specifies the maximum size for any single file upload.
-        allow_overwrite: If true, existing files with the same name can be overwritten.
-
-## Requirements
-
-- Follow Go formatting guidelines with `gofumpt`.
-- Gracefully handle errors and ensure the server does not panic.
-- Use only standard Go libraries.
+    ```bash
+    curl http://localhost:8080/buckets/myBucket/myObject
+    ```
