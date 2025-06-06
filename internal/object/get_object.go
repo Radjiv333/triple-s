@@ -62,7 +62,5 @@ func GetObject(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", contentType)
-	w.WriteHeader(http.StatusOK)
 	io.Copy(w, file)
-	
 }

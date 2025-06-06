@@ -69,6 +69,5 @@ func GetBuckets(w http.ResponseWriter, r *http.Request) {
 
 	// Set content type and write response
 	w.Header().Set("Content-Type", "application/xml")
-	w.WriteHeader(http.StatusOK)
 	w.Write(xmlData)
 }

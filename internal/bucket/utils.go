@@ -152,3 +152,24 @@ func CreateCSVInsideBucket(filePath string) error {
 	err = writer.Write(record)
 	return err
 }
+
+func IsEmptyBucket(bucketName string) (bool, error) {
+	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+
+	file, err := os.Open(filePath)
+	if err != nil {
+		return false, err
+	}
+	defer file.Close()
+
+	reader := csv.NewReader(file)
+
+	records, err := reader.ReadAll()
+	if err != nil {
+		return false, err
+	}
+	if len(records) <= 1 {
+		return true, nil
+	}
+	return false, nil
+}

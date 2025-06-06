@@ -51,5 +51,6 @@ func DeleteObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	w.Header().Set("Content-type", "text/plain")
+	w.Write([]byte("Object successfully deleted!"))
 }

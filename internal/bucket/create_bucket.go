@@ -41,7 +41,6 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to create CSV inside the bucket: "+err.Error(), http.StatusBadRequest)
 		return
 	}
-	// Optional success message
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("Bucket created successfully!"))
+	w.Header().Set("Content-type", "text/plain")
+	w.Write([]byte("Bucket successfully created!"))
 }

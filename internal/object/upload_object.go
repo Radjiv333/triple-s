@@ -58,4 +58,7 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to Upload object to CSV: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	w.Header().Set("Content-type", "text/plain")
+	w.Write([]byte("Object successfully uploaded!"))
 }
