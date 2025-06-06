@@ -6,7 +6,6 @@ import (
 	"os"
 	"strconv"
 	"time"
-
 	"triple-s/internal/utils"
 )
 
@@ -32,10 +31,11 @@ func UploadObjectToCSV(bucketName, objectName, contentType string, size int64) e
 	if err != nil {
 		return err
 	} else if objectExists {
-		file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
+		file, err = os.OpenFile(filePath, os.O_RDWR, 0o644)
 		if err != nil {
 			return err
 		}
+		defer file.Close()
 
 		reader := csv.NewReader(file)
 
@@ -61,12 +61,14 @@ func UploadObjectToCSV(bucketName, objectName, contentType string, size int64) e
 
 		writer := csv.NewWriter(file)
 		err = writer.WriteAll(updatedRecords)
+		writer.Flush()
 		return err
 	} else {
 		file, err = os.OpenFile(filePath, os.O_APPEND|os.O_WRONLY, 0o644)
 		if err != nil {
 			return err
 		}
+		defer file.Close()
 
 		writer := csv.NewWriter(file)
 		defer writer.Flush()
@@ -80,7 +82,6 @@ func UploadObjectToCSV(bucketName, objectName, contentType string, size int64) e
 
 		err = writer.Write(record)
 		return err
-
 	}
 }
 
@@ -90,6 +91,7 @@ func ObjectExists(bucketName, objectName string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	defer file.Close()
 
 	reader := csv.NewReader(file)
 
@@ -115,7 +117,6 @@ func DeleteObjectFromBucketCSV(bucketName, objectName string) error {
 	if err != nil {
 		return err
 	}
-
 	defer file.Close()
 
 	reader := csv.NewReader(file)

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-
 	"triple-s/internal/bucket"
 	"triple-s/internal/utils"
 )
@@ -24,7 +23,7 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 		bucketName = paths[2]
 		objectName = paths[3]
 	} else {
-		http.Error(w, "URL Path is incorrect! No sufficient arguments", http.StatusExpectationFailed)
+		http.Error(w, "URL Path is incorrect! No sufficient arguments.", http.StatusExpectationFailed)
 		return
 	}
 
@@ -41,7 +40,7 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 	// Validating the object
 	err = bucket.IsValidBucketName(objectName)
 	if err != nil {
-		http.Error(w, "Failed to validate the object name:"+err.Error(), http.StatusBadRequest)
+		http.Error(w, "Failed to validate the object name: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 

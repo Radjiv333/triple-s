@@ -8,7 +8,6 @@ import (
 	"os"
 	"regexp"
 	"time"
-
 	"triple-s/internal/utils"
 )
 
@@ -23,7 +22,6 @@ func DeleteBucketFromCSV(filePath, bucketName string) error {
 	if err != nil {
 		return err
 	}
-
 	defer file.Close()
 
 	reader := csv.NewReader(file)
@@ -113,6 +111,7 @@ func BucketExists(bucketName, filePath string) (bool, error) {
 		return false, err
 	}
 	defer file.Close()
+
 	reader := csv.NewReader(file)
 
 	records, err := reader.ReadAll()
