@@ -7,12 +7,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
 	"triple-s/internal/bucket"
 	"triple-s/internal/utils"
 )
 
 func GetObject(w http.ResponseWriter, r *http.Request) {
-	logger.Info("GetObject() function is operating at the current moment!")
+	utils.Logger.Info("GetObject() function is operating at the current moment!")
 	directories := strings.Split(r.URL.Path, "/")
 	var bucketName string
 	var objectName string
@@ -22,7 +23,7 @@ func GetObject(w http.ResponseWriter, r *http.Request) {
 		objectName = directories[3]
 	}
 
-	bucketExists, err := bucket.BucketExists(bucketName, utils.Storage)
+	bucketExists, err := bucket.BucketExists(bucketName, utils.BucketsCSVPath)
 	if err != nil {
 		http.Error(w, "Checking for bucket uniqueness went wrong: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -40,7 +41,7 @@ func GetObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	filePath := utils.Base + bucketName + "/" + objectName
+	filePath := utils.BaseDir + bucketName + "/" + objectName
 	file, err := os.Open(filePath)
 	if err != nil {
 		http.Error(w, "Could not open the file: "+err.Error(), http.StatusBadRequest)

@@ -2,6 +2,7 @@ package bucket
 
 import (
 	"net/http"
+
 	"triple-s/internal/utils"
 )
 
@@ -9,7 +10,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	logger.Info("CreateBucket() function is operating at the current moment!")
 
 	var bucketName string = r.URL.Path[6:]
-	var filePath string = utils.Storage
+	var filePath string = utils.BucketsCSVPath
 
 	// Check for bucket uniqueness
 	bucketExists, err := BucketExists(bucketName, filePath)
@@ -35,7 +36,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = CreateCSVInsideBucket(utils.Base + bucketName + "/" + utils.ObjectCSV)
+	err = CreateCSVInsideBucket(utils.BaseDir + bucketName + "/" + utils.ObjectsCSV)
 	if err != nil {
 		http.Error(w, "Failed to create CSV inside the bucket: "+err.Error(), http.StatusBadRequest)
 		return

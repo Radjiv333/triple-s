@@ -8,6 +8,7 @@ import (
 	"os"
 	"regexp"
 	"time"
+
 	"triple-s/internal/utils"
 )
 
@@ -74,7 +75,7 @@ func UpdateBucketCSV(filePath, bucketName string) error {
 	}
 
 	// Creating actual bucket
-	err = os.MkdirAll(utils.Base+bucketName, 0o755)
+	err = os.MkdirAll(utils.BaseDir+bucketName, 0o755)
 	return err
 }
 
@@ -153,7 +154,7 @@ func CreateCSVInsideBucket(filePath string) error {
 }
 
 func IsEmptyBucket(bucketName string) (bool, error) {
-	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+	filePath := utils.BaseDir + bucketName + "/" + utils.ObjectsCSV
 
 	file, err := os.Open(filePath)
 	if err != nil {

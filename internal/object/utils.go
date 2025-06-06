@@ -6,11 +6,12 @@ import (
 	"os"
 	"strconv"
 	"time"
+
 	"triple-s/internal/utils"
 )
 
 func UploadObjectToBucket(bucketName, objectName string, content io.Reader) error {
-	filePath := utils.Base + bucketName + "/" + objectName
+	filePath := utils.BaseDir + bucketName + "/" + objectName
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
 		return err
@@ -22,7 +23,7 @@ func UploadObjectToBucket(bucketName, objectName string, content io.Reader) erro
 }
 
 func UploadObjectToCSV(bucketName, objectName, contentType string, size int64) error {
-	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+	filePath := utils.BaseDir + bucketName + "/" + utils.ObjectsCSV
 	var file *os.File
 	var err error
 	sizeStr := strconv.FormatInt(size, 10)
@@ -86,7 +87,7 @@ func UploadObjectToCSV(bucketName, objectName, contentType string, size int64) e
 }
 
 func ObjectExists(bucketName, objectName string) (bool, error) {
-	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+	filePath := utils.BaseDir + bucketName + "/" + utils.ObjectsCSV
 	file, err := os.Open(filePath)
 	if err != nil {
 		return false, err
@@ -112,7 +113,7 @@ func ObjectExists(bucketName, objectName string) (bool, error) {
 }
 
 func DeleteObjectFromBucketCSV(bucketName, objectName string) error {
-	filePath := utils.Base + bucketName + "/" + utils.ObjectCSV
+	filePath := utils.BaseDir + bucketName + "/" + utils.ObjectsCSV
 	file, err := os.OpenFile(filePath, os.O_RDWR, 0o644)
 	if err != nil {
 		return err

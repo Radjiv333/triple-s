@@ -4,12 +4,13 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
 	"triple-s/internal/bucket"
 	"triple-s/internal/utils"
 )
 
 func DeleteObject(w http.ResponseWriter, r *http.Request) {
-	logger.Info("DeleteObject() function is operating at the current moment!")
+	utils.Logger.Info("DeleteObject() function is operating at the current moment!")
 	directories := strings.Split(r.URL.Path, "/")
 	var bucketName string
 	var objectName string
@@ -19,7 +20,7 @@ func DeleteObject(w http.ResponseWriter, r *http.Request) {
 		objectName = directories[3]
 	}
 
-	bucketExists, err := bucket.BucketExists(bucketName, utils.Storage)
+	bucketExists, err := bucket.BucketExists(bucketName, utils.BucketsCSVPath)
 	if err != nil {
 		http.Error(w, "Checking for bucket uniqueness went wrong: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -38,7 +39,7 @@ func DeleteObject(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Deleting object from actual bucket (directory)
-	err = os.Remove(utils.Base + bucketName + "/" + objectName)
+	err = os.Remove(utils.BaseDir + bucketName + "/" + objectName)
 	if err != nil {
 		http.Error(w, "Failed to delete file: "+err.Error(), http.StatusInternalServerError)
 		return

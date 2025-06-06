@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"net/http"
 	"os"
+
 	"triple-s/internal/utils"
 )
 
@@ -23,7 +24,7 @@ type Buckets struct {
 
 func GetBuckets(w http.ResponseWriter, r *http.Request) {
 	logger.Info("GetBuckets() function is operating at the current moment!")
-	var filePath string = utils.Storage
+	var filePath string = utils.BucketsCSVPath
 
 	file, err := os.Open(filePath)
 	if err != nil {

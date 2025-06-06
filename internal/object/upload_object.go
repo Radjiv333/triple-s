@@ -1,24 +1,21 @@
 package object
 
 import (
-	"log/slog"
 	"net/http"
-	"os"
 	"strings"
+
 	"triple-s/internal/bucket"
 	"triple-s/internal/utils"
 )
 
-var logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
-
 func UploadObject(w http.ResponseWriter, r *http.Request) {
-	logger.Info("UploadObject() function is operating at the current moment!")
+	utils.Logger.Info("UploadObject() function is operating at the current moment!")
 
 	paths := strings.Split(r.URL.Path, "/")
 	var objectName string
 	var bucketName string
 
-	filePath := utils.Storage
+	filePath := utils.BucketsCSVPath
 	if len(paths) == 4 {
 		bucketName = paths[2]
 		objectName = paths[3]

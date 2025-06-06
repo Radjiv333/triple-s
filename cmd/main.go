@@ -1,41 +1,34 @@
 package main
 
 import (
-	"encoding/csv"
+	"flag"
 	"log"
-	"log/slog"
 	"net/http"
-	"os"
+
 	"triple-s/internal/bucket"
 	"triple-s/internal/object"
 	"triple-s/internal/utils"
 )
 
-var logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
-
-func CreateInitialBucketsCSV(filePath string) error {
-	file, err := os.Create(filePath)
-	if err != nil {
-		return err
-	}
-	defer file.Close()
-
-	writer := csv.NewWriter(file)
-	defer writer.Flush()
-
-	// Write CSV header
-	header := []string{"Name", "CreationTime", "LastModifiedTime", "Status"}
-	if err := writer.Write(header); err != nil {
-		return err
-	}
-
-	logger.Info("buckets.csv file successfully created!")
-	return nil
-}
-
 func main() {
-	filePath := utils.Storage
-	err := CreateInitialBucketsCSV(filePath)
+	// Flags
+	argHelp := flag.Bool("help", false, "Shows the usage of the program")
+	argPort := flag.String("port", "8080", "Initializes port")
+	argDir := flag.String("dir", "", "Establishes path to store all the buckets")
+	flag.Parse()
+
+	if *argHelp {
+		utils.Help()
+		return
+	}
+	if *argDir != "" {
+		utils.BaseDir = *argDir + "/"
+		utils.BucketsCSVPath = utils.BaseDir + utils.BucketsCSV
+	}
+
+	// Creating initual buckets.csv file
+	filePath := utils.BucketsCSVPath
+	err := utils.CreateInitialBucketsCSV(filePath)
 	if err != nil {
 		log.Fatal("Failed to initialize buckets.csv: " + err.Error())
 	}
@@ -50,5 +43,7 @@ func main() {
 	http.HandleFunc("GET /data/{BucketName}/{ObjectKey}", object.GetObject)
 	http.HandleFunc("DELETE /data/{BucketName}/{ObjectKey}", object.DeleteObject)
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	utils.Logger.Info("Server is starting at port:" + *argPort + " ...")
+
+	log.Fatal(http.ListenAndServe(":"+*argPort, nil))
 }
