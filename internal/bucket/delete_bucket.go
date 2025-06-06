@@ -19,7 +19,7 @@ type XMLSuccess struct {
 }
 
 func DeleteBucket(w http.ResponseWriter, r *http.Request) {
-	logger.Info("DeleteBucket() function is operating at the current moment!")
+	utils.Logger.Info("DeleteBucket() function is operating at the current moment!")
 
 	bucketName := r.URL.Path[6:]
 	filePath := utils.BucketsCSVPath

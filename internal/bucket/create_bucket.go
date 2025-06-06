@@ -7,7 +7,7 @@ import (
 )
 
 func CreateBucket(w http.ResponseWriter, r *http.Request) {
-	logger.Info("CreateBucket() function is operating at the current moment!")
+	utils.Logger.Info("CreateBucket() function is operating at the current moment!")
 
 	var bucketName string = r.URL.Path[6:]
 	var filePath string = utils.BucketsCSVPath

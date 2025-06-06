@@ -23,7 +23,7 @@ type Buckets struct {
 }
 
 func GetBuckets(w http.ResponseWriter, r *http.Request) {
-	logger.Info("GetBuckets() function is operating at the current moment!")
+	utils.Logger.Info("GetBuckets() function is operating at the current moment!")
 	var filePath string = utils.BucketsCSVPath
 
 	file, err := os.Open(filePath)

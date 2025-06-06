@@ -3,7 +3,6 @@ package bucket
 import (
 	"encoding/csv"
 	"errors"
-	"log/slog"
 	"net"
 	"os"
 	"regexp"
@@ -15,7 +14,6 @@ import (
 var (
 	InvalidLength = "Invalid length"
 	InvalidName   = "Invalid name"
-	logger        = slog.New(slog.NewTextHandler(os.Stdout, nil))
 )
 
 func DeleteBucketFromCSV(filePath, bucketName string) error {
