@@ -34,14 +34,14 @@ func main() {
 	}
 
 	// Buckets
-	http.HandleFunc("PUT /data/{BucketName}", bucket.CreateBucket)
-	http.HandleFunc("GET /data/", bucket.GetBuckets)
-	http.HandleFunc("DELETE /data/{BucketName}", bucket.DeleteBucket)
+	http.HandleFunc("PUT /{BucketName}", bucket.CreateBucket)
+	http.HandleFunc("GET /", bucket.GetBuckets)
+	http.HandleFunc("DELETE /{BucketName}", bucket.DeleteBucket)
 
 	// Objects
-	http.HandleFunc("PUT /data/{BucketName}/{ObjectKey}", object.UploadObject)
-	http.HandleFunc("GET /data/{BucketName}/{ObjectKey}", object.GetObject)
-	http.HandleFunc("DELETE /data/{BucketName}/{ObjectKey}", object.DeleteObject)
+	http.HandleFunc("PUT /{BucketName}/{ObjectKey}", object.UploadObject)
+	http.HandleFunc("GET /{BucketName}/{ObjectKey}", object.GetObject)
+	http.HandleFunc("DELETE /{BucketName}/{ObjectKey}", object.DeleteObject)
 
 	utils.Logger.Info("Server is starting at port:" + *argPort + " ...")
 

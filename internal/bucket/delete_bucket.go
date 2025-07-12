@@ -21,7 +21,7 @@ type XMLSuccess struct {
 func DeleteBucket(w http.ResponseWriter, r *http.Request) {
 	utils.Logger.Info("DeleteBucket() function is operating at the current moment!")
 
-	bucketName := r.URL.Path[6:]
+	bucketName := r.URL.Path[1:]
 	filePath := utils.BucketsCSVPath
 
 	// Checking if bucket exists

@@ -9,7 +9,7 @@ import (
 func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	utils.Logger.Info("CreateBucket() function is operating at the current moment!")
 
-	var bucketName string = r.URL.Path[6:]
+	var bucketName string = r.URL.Path[1:]
 	var filePath string = utils.BucketsCSVPath
 
 	// Check for bucket uniqueness
