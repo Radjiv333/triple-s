@@ -1,7 +1,3 @@
-Absolutely! I’ve enhanced your README with the missing parts: **Technologies/Dependencies**, **Architecture Overview**, and **Future Improvements / Known Issues**, while keeping everything professional and structured. Here’s the improved version:
-
----
-
 # triple-s
 
 ## Abstract
@@ -14,16 +10,16 @@ Cloud storage services like Amazon S3 allow seamless file storage and retrieval 
 
 `triple-s` simplifies this concept to focus on the essentials:
 
-* **Buckets:** Containers for storing files.
-* **Objects:** Files stored within buckets, including metadata like size, content type, and timestamps.
-* **REST API:** HTTP-based interface to interact with the storage system.
-* **XML Responses:** All API responses conform to Amazon S3 XML formatting.
+- **Buckets:** Containers for storing files.
+- **Objects:** Files stored within buckets, including metadata like size, content type, and timestamps.
+- **REST API:** HTTP-based interface to interact with the storage system.
+- **XML Responses:** All API responses conform to Amazon S3 XML formatting.
 
----
+This project provides hands-on experience with REST API design, data management, and file storage systems.
 
 ## Technologies / Dependencies
 
-* **Programming Language:** Go
+* **Programming Language:** Go (1.23+)
 * **Standard Packages Used:**
 
   * `net/http` – HTTP server and request handling
@@ -34,10 +30,8 @@ Cloud storage services like Amazon S3 allow seamless file storage and retrieval 
 
 **Prerequisites:**
 
-* Go 1.20+ installed on your system
-* UNIX-like OS or Windows with proper file system permissions
-
----
+* Go 1.23+ installed on your system
+* UNIX-like OS with proper file system permissions
 
 ## Features
 
@@ -70,8 +64,6 @@ Buckets are storage containers for objects.
 
 **Bucket Metadata Storage:** `buckets.csv`
 
----
-
 ### Object Operations
 
 Objects are files stored in buckets.
@@ -103,8 +95,6 @@ Objects are files stored in buckets.
 **Object Metadata Storage:** `data/{BucketName}/objects.csv`
 Columns: `ObjectKey`, `Size`, `ContentType`, `LastModified`.
 
----
-
 ### Directory Structure
 
 ```
@@ -116,8 +106,6 @@ data/
 │  ├─ objects.csv
 │  └─ file2.txt
 ```
-
----
 
 ### Architecture Overview
 
@@ -151,62 +139,68 @@ data/
 4. Metadata CSV files are updated with each operation.
 5. Proper XML responses are returned to the client.
 
----
-
 ### Error Handling
 
-* File access errors are handled gracefully.
+* File access errors handled gracefully.
 * Proper HTTP status codes for missing buckets (`404`), duplicates (`409`), or invalid requests (`400`).
-
----
 
 ## Usage
 
-**1. Build the project**
-
+**1. Run the program in terminal**
 ```bash
+# Build the project
 $ go build -o triple-s ./cmd/main.go
 ```
 
-**2. Run the server**
-
 ```bash
-$ ./triple-s -port=8080 -dir=./data
+# Run the project
+$ ./triple-s -port=8080
 ```
 
-**3. API Examples**
+**2. Use Endpoints:**
 
-**Create Bucket**
+1. **Bucket Creation**
 
-```bash
-PUT /my-bucket
-Response: 200 OK
-```
+   ```bash
+   PUT /my-bucket
+   Response: 200 OK
+   ```
 
-**Upload Object**
+2. **Object Upload**
 
-```bash
-PUT /my-bucket/photo.png
-Body: binary file data
-Response: 200 OK
-```
+   ```bash
+   PUT /my-bucket/photo.png
+   Body: binary file data
+   Response: 200 OK
+   ```
 
-**Retrieve Object**
+3. **Object Retrieval**
 
-```bash
-GET /my-bucket/photo.png
-Response: 200 OK, binary content
-```
+   ```bash
+   GET /my-bucket/photo.png
+   Response: 200 OK, binary content
+   ```
 
-**Delete Object**
+4. **Object Deletion**
 
-```bash
-DELETE /my-bucket/photo.png
-Response: 204 No Content
-```
+   ```bash
+   DELETE /my-bucket/photo.png
+   Response: 204 No Content
+   ```
+---
+## Future Improvements / Known Issues
 
-**Help**
+* **Authentication & Authorization:** Currently, all operations are public. Adding AWS-style signature authentication is a future improvement.
+* **Concurrency Handling:** Metadata CSV files may have race conditions in highly concurrent scenarios. Switching to a proper database could improve safety.
+* **Versioning:** S3 supports versioning for objects. Not implemented yet.
+* **Performance Optimization:** Large file uploads/downloads may require streaming instead of reading entire files into memory.
+* **Logging:** Current logging is minimal. Enhanced structured logging could improve debugging and monitoring.
 
+
+
+## Troubleshooting
+
+If you encounter issues:
 ```bash
 $ ./triple-s --help
 Simple Storage Service.
@@ -220,19 +214,3 @@ Options:
   --port N   Port number
   --dir S    Path to storage directory
 ```
-
----
-
-## Future Improvements / Known Issues
-
-* **Authentication & Authorization:** Currently, all operations are public. Adding AWS-style signature authentication is a future improvement.
-* **Concurrency Handling:** Metadata CSV files may have race conditions in highly concurrent scenarios. Switching to a proper database could improve safety.
-* **Versioning:** S3 supports versioning for objects. Not implemented yet.
-* **Performance Optimization:** Large file uploads/downloads may require streaming instead of reading entire files into memory.
-* **Logging:** Current logging is minimal. Enhanced structured logging could improve debugging and monitoring.
-
----
-
-This version now hits all the points from your assessment checklist: technologies, architecture, future improvements, clear English, usage, and installation.
-
-If you want, I can also **add a compact diagram of bucket-object flow in ASCII or Mermaid** for extra clarity—would you like me to do that?
