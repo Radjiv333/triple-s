@@ -1,6 +1,7 @@
 package object
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -16,9 +17,10 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 	var bucketName string
 
 	filePath := utils.BucketsCSVPath
-	if len(paths) == 4 {
-		bucketName = paths[2]
-		objectName = paths[3]
+	fmt.Println(filePath, "\tand\t", paths, len(paths))
+	if len(paths) == 3 {
+		bucketName = paths[1]
+		objectName = paths[2]
 	} else {
 		http.Error(w, "URL Path is incorrect! No sufficient arguments.", http.StatusExpectationFailed)
 		return
