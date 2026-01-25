@@ -16,6 +16,11 @@ var (
 )
 
 func CreateInitialBucketsCSV(filePath string) error {
+	// VERY DANGEROUS: removes all the existing data in BaseDir folder before initialization
+	if err := os.RemoveAll(BaseDir); err != nil {
+		return err
+	}
+
 	err := os.MkdirAll(BaseDir, 0o755)
 	if err != nil {
 		return err
