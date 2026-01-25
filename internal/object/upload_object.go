@@ -1,7 +1,6 @@
 package object
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -17,7 +16,6 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 	var bucketName string
 
 	filePath := utils.BucketsCSVPath
-	fmt.Println(filePath, "\tand\t", paths, len(paths))
 	if len(paths) == 3 {
 		bucketName = paths[1]
 		objectName = paths[2]

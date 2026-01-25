@@ -15,9 +15,9 @@ func DeleteObject(w http.ResponseWriter, r *http.Request) {
 	var bucketName string
 	var objectName string
 
-	if len(directories) == 4 {
-		bucketName = directories[2]
-		objectName = directories[3]
+	if len(directories) == 3 {
+		bucketName = directories[1]
+		objectName = directories[2]
 	}
 
 	bucketExists, err := bucket.BucketExists(bucketName, utils.BucketsCSVPath)
