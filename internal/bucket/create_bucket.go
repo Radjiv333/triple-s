@@ -23,7 +23,7 @@ func CreateBucket(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check for bucket validity
-	err = IsValidBucketName(bucketName)
+	err = utils.ValidateName(utils.ResourceBucket, bucketName)
 	if err != nil {
 		http.Error(w, "Failed to validate bucket: "+err.Error(), http.StatusBadRequest)
 		return

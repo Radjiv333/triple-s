@@ -27,16 +27,19 @@ func UploadObject(w http.ResponseWriter, r *http.Request) {
 	// Validating the bucket
 	bucketExists, err := bucket.BucketExists(bucketName, filePath)
 	if err != nil {
+		utils.Logger.Error("Found identical buckets", "error", err.Error())
 		http.Error(w, "Checking for bucket uniqueness went wrong: "+err.Error(), http.StatusInternalServerError)
 		return
 	} else if !bucketExists {
+		utils.Logger.Error("Bucket does not exist")
 		http.Error(w, "Such bucket does not exist!", http.StatusBadRequest)
 		return
 	}
 
 	// Validating the object
-	err = bucket.IsValidBucketName(objectName)
+	err = utils.ValidateName(utils.ResourceBucket, objectName)
 	if err != nil {
+		utils.Logger.Error("Failed to validate the object name", "error", err.Error())
 		http.Error(w, "Failed to validate the object name: "+err.Error(), http.StatusBadRequest)
 		return
 	}

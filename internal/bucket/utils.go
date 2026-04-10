@@ -2,18 +2,10 @@ package bucket
 
 import (
 	"encoding/csv"
-	"errors"
-	"net"
 	"os"
-	"regexp"
 	"time"
 
 	"triple-s/internal/utils"
-)
-
-var (
-	InvalidLength = "Invalid length"
-	InvalidName   = "Invalid name"
 )
 
 func DeleteBucketFromCSV(filePath, bucketName string) error {
@@ -75,33 +67,6 @@ func UpdateBucketCSV(filePath, bucketName string) error {
 	// Creating actual bucket
 	err = os.MkdirAll(utils.BaseDir+bucketName, 0o755)
 	return err
-}
-
-func IsValidBucketName(bucketName string) error {
-	// Disallowed patterns (double dot or double dash)
-	validBucketPattern := regexp.MustCompile(`^[a-z0-9]([a-z0-9\-\.]{1,61}[a-z0-9])?$`)
-	disallowedPatterns := regexp.MustCompile(`(\.\.|--)`)
-	// Length check
-	if len(bucketName) < 3 || len(bucketName) > 63 {
-		return errors.New(InvalidLength)
-	}
-
-	// Only valid structure allowed
-	if !validBucketPattern.MatchString(bucketName) {
-		return errors.New(InvalidName)
-	}
-
-	// Reject if contains ".." or "--"
-	if disallowedPatterns.MatchString(bucketName) {
-		return errors.New(InvalidName)
-	}
-
-	// Reject if it looks like an IP address
-	if net.ParseIP(bucketName) != nil {
-		return errors.New(InvalidName)
-	}
-
-	return nil
 }
 
 func BucketExists(bucketName, filePath string) (bool, error) {
